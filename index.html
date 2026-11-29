@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 九合一大選 3D 戰情圖鑑｜全台 22 縣市、議會、公投第 22 案完整結果</title>
+  <meta name="description" content="2026 年中華民國九合一大選暨公投第 22 案完整開票結果 3D 互動戰情網站，使用 Three.js 渲染全台 22 縣市與離島立體地圖、候選人票數、22 縣市議會席次與鄉鎮市長統計。" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Tactical Telemetry Header -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="brand-emblem">TW26</div>
+        <div class="brand-text">
+          <span class="brand-title">2026 九合一大選 3D 戰情圖鑑</span>
+          <span class="brand-sub">2026.11.28 中選會開票結果 · 正式名單以 12/2 公告為準</span>
+        </div>
+      </div>
+
+      <div class="tally-strip" aria-label="全國席次戰報總覽">
+        <div class="tally-seats">
+          <div class="ts-nums">
+            <span style="color:#2589ff">國民黨 11</span>
+            <span style="color:#e2a93b">無 1</span>
+            <span style="color:#16c972">民進黨 10</span>
+          </div>
+          <div class="ts-bar">
+            <div style="width:50%;background:#2589ff"></div>
+            <div style="width:4.55%;background:#e2a93b"></div>
+            <div style="width:45.45%;background:#16c972"></div>
+          </div>
+        </div>
+        <div class="ts-divider"></div>
+        <div class="ts-kpi">
+          <span>六都版圖</span>
+          <strong>藍 3 : 綠 3</strong>
+        </div>
+        <div class="ts-divider"></div>
+        <div class="ts-kpi">
+          <span>直轄市投票率</span>
+          <strong style="color:#22d3ee">65.04%</strong>
+        </div>
+        <div class="ts-divider"></div>
+        <div class="ts-kpi">
+          <span>公投第 22 案</span>
+          <strong style="color:#fbbf24">通過 61.99%</strong>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="功能視圖切換">
+        <button type="button" class="nav-tab active" data-tab="map3d">3D 台灣戰情</button>
+        <button type="button" class="nav-tab" data-tab="mayors">22 縣市長</button>
+        <button type="button" class="nav-tab" data-tab="councils">議會與鄉鎮</button>
+        <button type="button" class="nav-tab" data-tab="referendum">公投第 22 案</button>
+        <button type="button" class="nav-tab" data-tab="insights">翻轉與亮點</button>
+      </nav>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="main-body">
+      <!-- 3D Map Stage -->
+      <section class="stage-3d" id="stage-3d" aria-label="3D 台灣選舉互動地圖">
+        <div class="canvas-mount" id="canvas-mount"></div>
+        <div class="labels-layer" id="labels-layer"></div>
+
+        <button type="button" class="mobile-hud-toggle" id="btn-mobile-hud">☰ 戰情控制台</button>
+
+        <!-- Left Floating Tactical Control Rail -->
+        <aside class="hud-left" id="hud-left" aria-label="3D 視覺圖層控制">
+          <div class="hud-card">
+            <div class="hud-title">
+              <span>3D 戰情圖層</span>
+              <span style="color:#22d3ee;font-family:var(--font-mono)">THREE.JS</span>
+            </div>
+            <div class="layer-grid" id="layer-controls">
+              <button type="button" class="hud-btn active" data-layer="party">政黨版圖</button>
+              <button type="button" class="hud-btn" data-layer="flip">22→26 翻轉</button>
+              <button type="button" class="hud-btn" data-layer="turnout">投票率熱力</button>
+              <button type="button" class="hud-btn" data-layer="referendum">公投第 22 案</button>
+            </div>
+
+            <!-- Sub-control for Party height metric -->
+            <div class="sub-control" id="sub-height-metric">
+              <span class="sub-control-label">3D 地形擠出高度依據</span>
+              <div class="seg-row">
+                <button type="button" class="seg-btn active" data-height="votes">總票數</button>
+                <button type="button" class="seg-btn" data-height="margin">領先幅度</button>
+                <button type="button" class="seg-btn" data-height="uniform">等高平面</button>
+              </div>
+            </div>
+
+            <!-- Sub-control for Flip comparison year -->
+            <div class="sub-control" id="sub-flip-year" style="display:none">
+              <span class="sub-control-label">年度版圖即時切換（觀察 8 縣市翻轉）</span>
+              <div class="seg-row">
+                <button type="button" class="seg-btn" data-year="2022">2022 上屆</button>
+                <button type="button" class="seg-btn active" data-year="2026">2026 本屆</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="hud-title"><span>快速定位縣市與視角</span></div>
+            <select id="quick-county-select" class="quick-select" aria-label="快速選擇縣市">
+              <option value="">選擇任一縣市飛鏡聚焦…</option>
+            </select>
+            <div class="preset-grid" style="margin-top:8px" id="camera-presets">
+              <button type="button" class="preset-btn" data-preset="all">全台</button>
+              <button type="button" class="preset-btn" data-preset="six">六都</button>
+              <button type="button" class="preset-btn" data-preset="north">北部</button>
+              <button type="button" class="preset-btn" data-preset="central">中部</button>
+              <button type="button" class="preset-btn" data-preset="south">南部</button>
+              <button type="button" class="preset-btn" data-preset="east">東部</button>
+              <button type="button" class="preset-btn" data-preset="islands">離島</button>
+            </div>
+            <div class="toggle-grid">
+              <button type="button" class="toggle-chip active" id="toggle-labels">縣市標籤</button>
+              <button type="button" class="toggle-chip active" id="toggle-towers">3D 票數柱</button>
+              <button type="button" class="toggle-chip" id="toggle-rotate">自動巡航</button>
+              <button type="button" class="toggle-chip" id="btn-reset-cam">重設鏡頭</button>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="hud-title">
+              <span>焦點激戰與驗票區</span>
+              <span style="color:#f59e0b">LIVE</span>
+            </div>
+            <div class="battleground-pills">
+              <button type="button" class="bg-pill" data-jump-county="yunlin">
+                <span>雲林縣 · 藍轉綠</span>
+                <span class="bg-tag">差 173 票驗票</span>
+              </button>
+              <button type="button" class="bg-pill" data-jump-county="hualien">
+                <span>花蓮縣 · 三腳督</span>
+                <span class="bg-tag">差 357 票驗票</span>
+              </button>
+              <button type="button" class="bg-pill" data-jump-county="taichung">
+                <span>台中市 · 關鍵變天</span>
+                <span class="bg-tag">何欣純勝 2.29%</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Dynamic Bottom Legend -->
+        <div class="hud-legend" id="hud-legend"></div>
+
+        <!-- Hover Tooltip -->
+        <div class="map-tooltip" id="map-tooltip" role="tooltip"></div>
+
+        <!-- Right Tactical County Inspector Drawer -->
+        <aside class="inspector-drawer" id="inspector-drawer" aria-label="縣市詳細戰情面板"></aside>
+      </section>
+
+      <!-- Full Data Views Overlay -->
+      <section class="data-view-overlay" id="data-view-overlay" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
