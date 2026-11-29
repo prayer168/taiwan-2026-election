@@ -1,5 +1,6 @@
 import { COUNTIES, COUNTY_MAP, NATIONAL_SUMMARY, PARTY_META } from '../data/electionData.js';
 import { BLOC_SUMMARY } from '../data/blocSummaryData.js';
+import { escapeHtml, matchesTokens, normalizeSearchText, tokenizeQuery } from './searchUtils.js';
 
 export function fmt(n) {
   return Number(n).toLocaleString('zh-TW');
@@ -281,7 +282,7 @@ export function renderCountyInspector(county) {
 
 export function renderMayorsView(state) {
   const { query = '', filter = 'all', sort = 'default' } = state;
-  const q = query.trim().toLowerCase();
+  const tokens = tokenizeQuery(query);
 
   let list = COUNTIES.filter((c) => {
     if (filter === 'six' && !c.isSix) return false;
@@ -290,9 +291,11 @@ export function renderMayorsView(state) {
     if (filter === 'IND' && c.winnerParty !== 'IND') return false;
     if (filter === 'flipped' && !c.flipped) return false;
     if (filter === 'recount' && !c.recount) return false;
-    if (q) {
-      const hay = `${c.name} ${c.eng} ${c.region} ${c.candidates.map((x) => `${x.name} ${x.partyLabel}`).join(' ')}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+    if (tokens.length > 0) {
+      const hay = normalizeSearchText(
+        `${c.name} ${c.eng} ${c.region} ${c.flipped ? '翻轉 輪替' : ''} ${c.recount ? '驗票' : ''} ${c.candidates.map((x) => `${x.name} ${x.partyLabel}`).join(' ')}`
+      );
+      if (!matchesTokens(hay, tokens)) return false;
     }
     return true;
   });
@@ -335,7 +338,7 @@ export function renderMayorsView(state) {
 
       <div class="toolbar-row">
         <div class="search-wrap">
-          <input type="search" id="mayor-search" class="tactical-input" placeholder="搜尋縣市、候選人或政黨..." value="${query}" />
+          <input type="search" id="mayor-search" class="tactical-input" placeholder="搜尋縣市、候選人或政黨..." value="${escapeHtml(query)}" />
         </div>
         <div class="filter-pills" id="mayor-filters">
           ${[

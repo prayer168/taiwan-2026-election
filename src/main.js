@@ -14,6 +14,7 @@ import {
   renderCouncilorRosterView,
   renderGrassrootsRosterView,
 } from './ui/rosterViews.js';
+import { createGlobalSearch } from './ui/globalSearch.js';
 
 const state = {
   activeTab: 'map3d',
@@ -367,20 +368,36 @@ function bindBlocsEvents() {
   bindJumpDelegates();
 }
 
+function bindImeSafeSearchInput(id, onValue) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  let composing = false;
+  const commit = (val, pos) => {
+    onValue(val);
+    renderActiveDataView();
+    const next = document.getElementById(id);
+    if (next) {
+      next.focus();
+      if (typeof pos === 'number') next.setSelectionRange(pos, pos);
+    }
+  };
+  input.addEventListener('compositionstart', () => {
+    composing = true;
+  });
+  input.addEventListener('compositionend', (e) => {
+    composing = false;
+    commit(e.target.value, e.target.selectionStart);
+  });
+  input.addEventListener('input', (e) => {
+    if (composing || e.isComposing) return;
+    commit(e.target.value, e.target.selectionStart);
+  });
+}
+
 function bindMayorsViewEvents() {
-  const searchEl = document.getElementById('mayor-search');
-  if (searchEl) {
-    searchEl.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      state.mayorsQuery = e.target.value;
-      renderActiveDataView();
-      const nextInput = document.getElementById('mayor-search');
-      if (nextInput) {
-        nextInput.focus();
-        nextInput.setSelectionRange(pos, pos);
-      }
-    });
-  }
+  bindImeSafeSearchInput('mayor-search', (val) => {
+    state.mayorsQuery = val;
+  });
   overlayEl.querySelectorAll('#mayor-filters .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mayorsFilter = btn.dataset.filter;
@@ -414,19 +431,10 @@ function bindCouncilsRosterEvents() {
     state.councilElectedOnly = e.target.checked;
     renderActiveDataView();
   });
-  const searchEl = document.getElementById('council-search');
-  if (searchEl) {
-    searchEl.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      state.councilQuery = e.target.value;
-      renderActiveDataView();
-      const next = document.getElementById('council-search');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(pos, pos);
-      }
-    });
-  }
+  bindImeSafeSearchInput('council-search', (val) => {
+    state.councilQuery = val;
+    if (val.trim()) state.councilDist = 'all';
+  });
   overlayEl.querySelectorAll('#council-party-pills .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.councilParty = btn.dataset.cparty;
@@ -448,19 +456,9 @@ function bindGrassrootsEvents() {
     state.townCounty = e.target.value;
     renderActiveDataView();
   });
-  const tSearch = document.getElementById('town-search');
-  if (tSearch) {
-    tSearch.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      state.townQuery = e.target.value;
-      renderActiveDataView();
-      const next = document.getElementById('town-search');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(pos, pos);
-      }
-    });
-  }
+  bindImeSafeSearchInput('town-search', (val) => {
+    state.townQuery = val;
+  });
   overlayEl.querySelectorAll('#town-party-pills .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.townParty = btn.dataset.tparty;
@@ -479,19 +477,9 @@ function bindGrassrootsEvents() {
     state.villageTown = e.target.value;
     renderActiveDataView();
   });
-  const vSearch = document.getElementById('vil-search');
-  if (vSearch) {
-    vSearch.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      state.villageQuery = e.target.value;
-      renderActiveDataView();
-      const next = document.getElementById('vil-search');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(pos, pos);
-      }
-    });
-  }
+  bindImeSafeSearchInput('vil-search', (val) => {
+    state.villageQuery = val;
+  });
   overlayEl.querySelectorAll('#vil-party-pills .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.villageParty = btn.dataset.vparty;
@@ -605,10 +593,59 @@ mobileBackdrop.addEventListener('click', () => {
   setMobileHudOpen(false);
 });
 
-// Keyboard Escape closes inspector or mobile HUD
+// Initialize Global Tactical Search
+const globalSearch = createGlobalSearch({
+  ensureCouncilors,
+  ensureTownships,
+  ensureCountyVillages,
+  getLoadedVillagesMap: () => dataCache.villagesByCounty,
+  onNavigate: (payload) => {
+    if (!payload) return;
+    if (payload.type === 'county' || payload.type === 'mayor') {
+      jumpToCountyOn3D(payload.countyId);
+    } else if (payload.type === 'district') {
+      state.councilSubView = 'roster';
+      state.councilCounty = payload.countyId;
+      state.councilDist = payload.distId;
+      state.councilParty = 'all';
+      state.councilElectedOnly = false;
+      state.councilQuery = '';
+      switchTab('councils');
+    } else if (payload.type === 'councilor') {
+      state.councilSubView = 'roster';
+      state.councilCounty = payload.countyId;
+      state.councilDist = payload.distId;
+      state.councilParty = 'all';
+      state.councilElectedOnly = false;
+      state.councilQuery = payload.candidateName || '';
+      switchTab('councils');
+    } else if (payload.type === 'township') {
+      state.grassrootsSub = 'townships';
+      state.townCounty = payload.countyId;
+      state.townParty = 'all';
+      state.townQuery = payload.query || '';
+      switchTab('grassroots');
+    } else if (payload.type === 'village') {
+      state.grassrootsSub = 'villages';
+      state.villageCounty = payload.countyId;
+      state.villageTown = payload.townCode || 'all';
+      state.villageParty = 'all';
+      state.villageQuery = payload.query || '';
+      switchTab('grassroots');
+    }
+  },
+});
+
+document.getElementById('btn-hud-search')?.addEventListener('click', () => {
+  setMobileHudOpen(false);
+  globalSearch?.open();
+});
+
+// Keyboard Escape closes global search, inspector, or mobile HUD
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (hudLeft.classList.contains('mobile-open')) setMobileHudOpen(false);
+    if (globalSearch?.isOpen()) globalSearch.close();
+    else if (hudLeft.classList.contains('mobile-open')) setMobileHudOpen(false);
     else if (state.selectedCountyId) map3d.selectCounty(null, false);
   }
 });

@@ -19,11 +19,30 @@
           </div>
         </div>
 
-        <!-- Compact Mobile Telemetry Badge -->
-        <div class="mobile-tally-mini" aria-label="席次速覽">
-          <span style="color:#2589ff">藍11</span>
-          <span style="color:#16c972">綠10</span>
-          <span style="color:#e2a93b">無1</span>
+        <div class="header-quick-tools">
+          <button
+            type="button"
+            class="global-search-trigger"
+            id="btn-global-search"
+            aria-label="開啟全站搜尋（Ctrl+K）"
+            aria-haspopup="dialog"
+            aria-controls="global-search-modal"
+            aria-expanded="false"
+          >
+            <svg class="gs-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="gs-trigger-text">全站搜尋</span>
+            <kbd class="gs-trigger-kbd" aria-hidden="true">Ctrl K</kbd>
+          </button>
+
+          <!-- Compact Mobile Telemetry Badge -->
+          <div class="mobile-tally-mini" aria-label="席次速覽">
+            <span style="color:#2589ff">藍11</span>
+            <span style="color:#16c972">綠10</span>
+            <span style="color:#e2a93b">無1</span>
+          </div>
         </div>
       </div>
 
@@ -115,8 +134,15 @@
           </div>
 
           <div class="hud-card">
-            <div class="hud-title"><span>快速定位縣市與視角</span></div>
-            <select id="quick-county-select" class="quick-select" aria-label="快速選擇縣市">
+            <div class="hud-title"><span>快速搜尋與定位視角</span></div>
+            <button type="button" class="hud-search-btn" id="btn-hud-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>搜候選人、議員、鄉鎮、村里…</span>
+            </button>
+            <select id="quick-county-select" class="quick-select" style="margin-top:7px" aria-label="快速選擇縣市">
               <option value="">選擇任一縣市飛鏡聚焦…</option>
             </select>
             <div class="preset-grid" style="margin-top:8px" id="camera-presets">
@@ -171,6 +197,49 @@
       <!-- Full Data Views Overlay -->
       <section class="data-view-overlay" id="data-view-overlay" aria-live="polite"></section>
     </main>
+
+    <!-- Global Tactical Search Modal -->
+    <div
+      class="global-search-modal"
+      id="global-search-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="全站選舉戰情搜尋"
+      aria-hidden="true"
+    >
+      <div class="gs-dialog">
+        <div class="gs-input-bar">
+          <svg class="gs-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="global-search-input"
+            class="gs-input"
+            placeholder="搜尋縣市長、1,493 議員、204 鄉鎮長、7,776 村里長或選區…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="輸入搜尋關鍵字"
+          />
+          <button type="button" class="gs-clear-btn" id="global-search-clear" title="清除關鍵字" aria-label="清除搜尋" hidden>×</button>
+          <button type="button" class="gs-close-btn" id="global-search-close" title="關閉搜尋（Esc）" aria-label="關閉搜尋">Esc</button>
+        </div>
+
+        <div class="gs-scopes" id="global-search-scopes" role="tablist" aria-label="搜尋範圍篩選"></div>
+        <div class="gs-status" id="global-search-status"></div>
+        <div class="gs-body" id="global-search-body" aria-live="polite"></div>
+
+        <div class="gs-footer">
+          <div class="gs-footer-keys">
+            <span><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
+            <span><kbd>Enter</kbd> 前往</span>
+            <span><kbd>Esc</kbd> 關閉</span>
+          </div>
+          <div class="gs-footer-note">中選會 2026 官方開票資料全站檢索</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

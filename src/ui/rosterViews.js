@@ -1,6 +1,7 @@
 import { COUNTIES, COUNTY_MAP, PARTY_META } from '../data/electionData.js';
 import { BLOC_SUMMARY } from '../data/blocSummaryData.js';
 import { fmt, partyBadge, renderCouncilsView } from './views.js';
+import { escapeHtml, matchesTokens, normalizeSearchText, tokenizeQuery } from './searchUtils.js';
 
 const BLOC_KEYS = [
   { key: 'KMT', label: '藍 · 國民黨', short: '藍', color: PARTY_META.KMT.color },
@@ -187,7 +188,8 @@ export function renderCouncilorRosterView(state, allCouncilors) {
   const partyFilter = state.councilParty || 'all';
   const electedOnly = !!state.councilElectedOnly;
   const query = (state.councilQuery || '').trim();
-  const q = query.toLowerCase();
+  const tokens = tokenizeQuery(query);
+  const q = tokens.length > 0;
 
   if (subView === 'matrix') {
     return `
@@ -213,7 +215,13 @@ export function renderCouncilorRosterView(state, allCouncilors) {
   }
 
   // Determine active counties & districts
-  const countyList = selectedCounty === 'all' || q ? Object.values(allCouncilors) : [allCouncilors[selectedCounty]].filter(Boolean);
+  const restrictToDistrict = selectedCounty !== 'all' && selectedDist !== 'all';
+  const countyList =
+    restrictToDistrict
+      ? [allCouncilors[selectedCounty]].filter(Boolean)
+      : selectedCounty === 'all' || q
+        ? Object.values(allCouncilors)
+        : [allCouncilors[selectedCounty]].filter(Boolean);
   const activeCountyObj = selectedCounty !== 'all' ? allCouncilors[selectedCounty] : null;
   const countyBloc = selectedCounty !== 'all' ? BLOC_SUMMARY.byCounty[selectedCounty]?.councilor : BLOC_SUMMARY.national.councilor;
 
@@ -223,7 +231,7 @@ export function renderCouncilorRosterView(state, allCouncilors) {
 
   for (const cObj of countyList) {
     for (const dist of cObj.districts) {
-      if (!q && selectedCounty !== 'all' && selectedDist !== 'all' && dist.id !== selectedDist) continue;
+      if (restrictToDistrict && dist.id !== selectedDist) continue;
       const filteredCands = dist.candidates.filter((cand) => {
         if (electedOnly && !cand.e) return false;
         if (partyFilter !== 'all') {
@@ -234,8 +242,8 @@ export function renderCouncilorRosterView(state, allCouncilors) {
           }
         }
         if (q) {
-          const hay = `${cObj.countyName} ${dist.label} ${cand.name} ${cand.pl}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = normalizeSearchText(`${cObj.countyName} ${dist.label} ${(dist.areas || []).join(' ')} ${cand.name} ${cand.pl}`);
+          if (!matchesTokens(hay, tokens)) return false;
         }
         return true;
       });
@@ -303,7 +311,7 @@ export function renderCouncilorRosterView(state, allCouncilors) {
         }
 
         <div class="search-wrap">
-          <input type="search" id="council-search" class="tactical-input" placeholder="全台即時搜尋議員姓名、選區或行政區..." value="${query}" />
+          <input type="search" id="council-search" class="tactical-input" placeholder="全台即時搜尋議員姓名、選區或行政區..." value="${escapeHtml(query)}" />
         </div>
 
         <label class="check-pill">
@@ -389,7 +397,7 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
     const selectedCounty = state.townCounty || 'all';
     const partyFilter = state.townParty || 'all';
     const query = (state.townQuery || '').trim();
-    const q = query.toLowerCase();
+    const tokens = tokenizeQuery(query);
 
     const natT = BLOC_SUMMARY.national.township;
     const countiesWithTownships = COUNTIES.filter((c) => BLOC_SUMMARY.byCounty[c.id]?.township?.seats?.total > 0);
@@ -409,9 +417,9 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
           return false;
         }
       }
-      if (q) {
-        const hay = `${t.countyName} ${t.name} ${t.candidates.map((x) => `${x.name} ${x.pl}`).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (tokens.length > 0) {
+        const hay = normalizeSearchText(`${t.countyName} ${t.name} ${t.candidates.map((x) => `${x.name} ${x.pl}`).join(' ')}`);
+        if (!matchesTokens(hay, tokens)) return false;
       }
       return true;
     });
@@ -463,7 +471,7 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
           </select>
 
           <div class="search-wrap">
-            <input type="search" id="town-search" class="tactical-input" placeholder="搜尋鄉鎮市區名（如竹北、頭份、斗六）或候選人姓名..." value="${query}" />
+            <input type="search" id="town-search" class="tactical-input" placeholder="搜尋鄉鎮市區名（如竹北、頭份、斗六）或候選人姓名..." value="${escapeHtml(query)}" />
           </div>
         </div>
 
@@ -534,7 +542,7 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
   const vTown = state.villageTown || 'all';
   const vParty = state.villageParty || 'all';
   const vQuery = (state.villageQuery || '').trim();
-  const vq = vQuery.toLowerCase();
+  const vTokens = tokenizeQuery(vQuery);
 
   const natV = BLOC_SUMMARY.national.village;
   const countyVBloc = BLOC_SUMMARY.byCounty[vCounty]?.village;
@@ -564,9 +572,9 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
             continue;
           }
         }
-        if (vq) {
-          const hay = `${town.name} ${vil.name} ${vil.cands.map((x) => `${x.name} ${x.pl}`).join(' ')}`.toLowerCase();
-          if (!hay.includes(vq)) continue;
+        if (vTokens.length > 0) {
+          const hay = normalizeSearchText(`${countyVillageData.countyName} ${town.name} ${vil.name} ${vil.cands.map((x) => `${x.name} ${x.pl}`).join(' ')}`);
+          if (!matchesTokens(hay, vTokens)) continue;
         }
         rows.push({ town, vil });
       }
@@ -694,7 +702,7 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
         </select>
 
         <div class="search-wrap">
-          <input type="search" id="vil-search" class="tactical-input" placeholder="搜尋村里名稱（如莊敬里）或候選人姓名..." value="${vQuery}" />
+          <input type="search" id="vil-search" class="tactical-input" placeholder="搜尋村里名稱（如莊敬里）或候選人姓名..." value="${escapeHtml(vQuery)}" />
         </div>
       </div>
 
