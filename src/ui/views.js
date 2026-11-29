@@ -1,4 +1,5 @@
 import { COUNTIES, COUNTY_MAP, NATIONAL_SUMMARY, PARTY_META } from '../data/electionData.js';
+import { BLOC_SUMMARY } from '../data/blocSummaryData.js';
 
 export function fmt(n) {
   return Number(n).toLocaleString('zh-TW');
@@ -13,6 +14,7 @@ export function partyBadge(partyCode, customLabel = null) {
 export function renderHoverTooltip(county, layerMode, compareYear) {
   const pm = PARTY_META[county.winnerParty];
   const top2 = county.candidates.slice(0, 2);
+  const bloc = BLOC_SUMMARY.byCounty[county.id];
 
   let modeLine = '';
   if (layerMode === 'turnout') {
@@ -24,6 +26,17 @@ export function renderHoverTooltip(county, layerMode, compareYear) {
     const p22 = PARTY_META[county.party2022]?.short || county.party2022;
     const p26 = pm.short;
     modeLine = `<div class="tt-highlight"><span>${compareYear === '2022' ? '2022 結果' : '2022 → 2026'}</span><strong>${county.flipped ? `${p22} → ${p26} 翻轉` : county.flipLabel}</strong></div>`;
+  } else if (layerMode === 'council_bloc' && bloc?.councilor?.votes) {
+    const p = bloc.councilor.votes.pct;
+    modeLine = `<div class="tt-highlight"><span>議員藍綠白</span><strong>藍 ${p.KMT.toFixed(1)}% · 綠 ${p.DPP.toFixed(1)}% · 白 ${p.TPP.toFixed(1)}%</strong></div>`;
+  } else if (layerMode === 'grassroots' && bloc?.village?.votes) {
+    const tv = bloc.township?.votes;
+    if (tv && tv.totalVotes > 0) {
+      modeLine = `<div class="tt-highlight"><span>鄉鎮長得票</span><strong>藍 ${tv.pct.KMT.toFixed(1)}% · 綠 ${tv.pct.DPP.toFixed(1)}% · 無 ${tv.pct.IND.toFixed(1)}%</strong></div>`;
+    } else {
+      const vp = bloc.village.votes.pct;
+      modeLine = `<div class="tt-highlight"><span>村里長得票</span><strong>無 ${vp.IND.toFixed(1)}% · 藍 ${vp.KMT.toFixed(1)}% · 綠 ${vp.DPP.toFixed(1)}%</strong></div>`;
+    }
   }
 
   return `
@@ -197,6 +210,52 @@ export function renderCountyInspector(county) {
 
       <section class="insp-section">
         <div class="sec-head">
+          <h3>四層級藍綠白得票率對照</h3>
+          <span class="sec-meta">中選會政黨得票</span>
+        </div>
+        ${(() => {
+          const cb = BLOC_SUMMARY.byCounty[county.id];
+          const rows = [
+            { lbl: '縣市長', v: cb?.mayor?.votes },
+            { lbl: '縣市議員', v: cb?.councilor?.votes },
+            { lbl: '鄉鎮長', v: cb?.township?.votes },
+            { lbl: '村里長', v: cb?.village?.votes },
+          ].filter((r) => r.v && r.v.totalVotes > 0);
+          return `
+            <div class="mini-bloc-list">
+              ${rows
+                .map((r) => {
+                  const p = r.v.pct;
+                  return `
+                    <div class="mbl-row">
+                      <div class="mbl-top">
+                        <span class="mbl-lbl">${r.lbl}</span>
+                        <span class="mbl-nums num">
+                          <span style="color:${PARTY_META.KMT.color}">藍${p.KMT.toFixed(1)}%</span> ·
+                          <span style="color:${PARTY_META.DPP.color}">綠${p.DPP.toFixed(1)}%</span>${
+                    p.TPP > 0 ? ` · <span style="color:${PARTY_META.TPP.color}">白${p.TPP.toFixed(1)}%</span>` : ''
+                  } ·
+                          <span style="color:${PARTY_META.IND.color}">無${p.IND.toFixed(1)}%</span>
+                        </span>
+                      </div>
+                      <div class="stacked-bar sm">
+                        <div class="sb-seg" style="width:${p.KMT}%;background:${PARTY_META.KMT.color}"></div>
+                        <div class="sb-seg" style="width:${p.DPP}%;background:${PARTY_META.DPP.color}"></div>
+                        <div class="sb-seg" style="width:${p.TPP}%;background:${PARTY_META.TPP.color}"></div>
+                        <div class="sb-seg" style="width:${p.IND}%;background:${PARTY_META.IND.color}"></div>
+                        <div class="sb-seg" style="width:${p.OTH}%;background:${PARTY_META.OTH.color}"></div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })()}
+      </section>
+
+      <section class="insp-section">
+        <div class="sec-head">
           <h3>公投第 22 案（廢除非核家園）</h3>
           <span class="sec-meta">投票率 <strong>${ref.turnout.toFixed(2)}%</strong></span>
         </div>
@@ -213,8 +272,9 @@ export function renderCountyInspector(county) {
     </div>
 
     <div class="insp-footer">
-      <button type="button" class="btn-tactical primary" id="btn-refocus-county" data-county="${county.id}">3D 鏡頭聚焦</button>
-      <button type="button" class="btn-tactical" id="btn-goto-ref-layer">切換公投 3D 層</button>
+      <button type="button" class="btn-tactical primary" id="btn-open-county-councilors" data-county="${county.id}">查議員名單</button>
+      <button type="button" class="btn-tactical" id="btn-open-county-villages" data-county="${county.id}">查鄉鎮村里</button>
+      <button type="button" class="btn-tactical" id="btn-refocus-county" data-county="${county.id}">3D 聚焦</button>
     </div>
   `;
 }

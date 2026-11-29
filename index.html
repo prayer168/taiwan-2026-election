@@ -2,28 +2,37 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 九合一大選 3D 戰情圖鑑｜全台 22 縣市、議會、公投第 22 案完整結果</title>
-  <meta name="description" content="2026 年中華民國九合一大選暨公投第 22 案完整開票結果 3D 互動戰情網站，使用 Three.js 渲染全台 22 縣市與離島立體地圖、候選人票數、22 縣市議會席次與鄉鎮市長統計。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2026 九合一大選 3D 戰情圖鑑｜22 縣市長、919 議員、204 鄉鎮長、村里長與藍綠白板塊</title>
+  <meta name="description" content="2026 年中華民國九合一大選暨公投第 22 案完整開票結果 3D 互動戰情網站，使用 Three.js 渲染全台 22 縣市與離島立體地圖，收錄縣市長、全台 1,493 名議員候選人、204 鄉鎮市區長、村里長名單得票與藍綠白板塊百分比分析。" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Top Tactical Telemetry Header -->
     <header class="top-bar">
-      <div class="brand-block">
-        <div class="brand-emblem">TW26</div>
-        <div class="brand-text">
-          <span class="brand-title">2026 九合一大選 3D 戰情圖鑑</span>
-          <span class="brand-sub">2026.11.28 中選會開票結果 · 正式名單以 12/2 公告為準</span>
+      <div class="top-row-mobile">
+        <div class="brand-block">
+          <div class="brand-emblem">TW26</div>
+          <div class="brand-text">
+            <span class="brand-title">2026 九合一大選 3D 戰情圖鑑</span>
+            <span class="brand-sub">中選會官方計票資料 · 市長／議員／鄉鎮長／村里長／公投</span>
+          </div>
+        </div>
+
+        <!-- Compact Mobile Telemetry Badge -->
+        <div class="mobile-tally-mini" aria-label="席次速覽">
+          <span style="color:#2589ff">藍11</span>
+          <span style="color:#16c972">綠10</span>
+          <span style="color:#e2a93b">無1</span>
         </div>
       </div>
 
       <div class="tally-strip" aria-label="全國席次戰報總覽">
         <div class="tally-seats">
           <div class="ts-nums">
-            <span style="color:#2589ff">國民黨 11</span>
+            <span style="color:#2589ff">藍 11</span>
             <span style="color:#e2a93b">無 1</span>
-            <span style="color:#16c972">民進黨 10</span>
+            <span style="color:#16c972">綠 10</span>
           </div>
           <div class="ts-bar">
             <div style="width:50%;background:#2589ff"></div>
@@ -33,8 +42,8 @@
         </div>
         <div class="ts-divider"></div>
         <div class="ts-kpi">
-          <span>六都版圖</span>
-          <strong>藍 3 : 綠 3</strong>
+          <span>議員藍綠白</span>
+          <strong><span style="color:#2589ff">344</span> / <span style="color:#16c972">309</span> / <span style="color:#2dd4bf">34</span></strong>
         </div>
         <div class="ts-divider"></div>
         <div class="ts-kpi">
@@ -49,9 +58,11 @@
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="功能視圖切換">
-        <button type="button" class="nav-tab active" data-tab="map3d">3D 台灣戰情</button>
+        <button type="button" class="nav-tab active" data-tab="map3d">3D 戰情地圖</button>
+        <button type="button" class="nav-tab" data-tab="blocs">藍綠白板塊</button>
         <button type="button" class="nav-tab" data-tab="mayors">22 縣市長</button>
-        <button type="button" class="nav-tab" data-tab="councils">議會與鄉鎮</button>
+        <button type="button" class="nav-tab" data-tab="councils">縣市議員名單</button>
+        <button type="button" class="nav-tab" data-tab="grassroots">鄉鎮與村里長</button>
         <button type="button" class="nav-tab" data-tab="referendum">公投第 22 案</button>
         <button type="button" class="nav-tab" data-tab="insights">翻轉與亮點</button>
       </nav>
@@ -64,18 +75,21 @@
         <div class="canvas-mount" id="canvas-mount"></div>
         <div class="labels-layer" id="labels-layer"></div>
 
-        <button type="button" class="mobile-hud-toggle" id="btn-mobile-hud">☰ 戰情控制台</button>
+        <button type="button" class="mobile-hud-toggle" id="btn-mobile-hud" aria-expanded="false">☰ 3D 圖層與控制台</button>
+        <div class="mobile-hud-backdrop" id="mobile-hud-backdrop"></div>
 
         <!-- Left Floating Tactical Control Rail -->
         <aside class="hud-left" id="hud-left" aria-label="3D 視覺圖層控制">
           <div class="hud-card">
             <div class="hud-title">
-              <span>3D 戰情圖層</span>
+              <span>3D 戰情圖層（6 模式）</span>
               <span style="color:#22d3ee;font-family:var(--font-mono)">THREE.JS</span>
             </div>
             <div class="layer-grid" id="layer-controls">
-              <button type="button" class="hud-btn active" data-layer="party">政黨版圖</button>
+              <button type="button" class="hud-btn active" data-layer="party">縣市長版圖</button>
               <button type="button" class="hud-btn" data-layer="flip">22→26 翻轉</button>
+              <button type="button" class="hud-btn" data-layer="council_bloc">議員藍綠白</button>
+              <button type="button" class="hud-btn" data-layer="grassroots">基層鄉里</button>
               <button type="button" class="hud-btn" data-layer="turnout">投票率熱力</button>
               <button type="button" class="hud-btn" data-layer="referendum">公投第 22 案</button>
             </div>
@@ -150,7 +164,7 @@
         <!-- Hover Tooltip -->
         <div class="map-tooltip" id="map-tooltip" role="tooltip"></div>
 
-        <!-- Right Tactical County Inspector Drawer -->
+        <!-- Right Tactical County Inspector Drawer (Bottom Sheet on Mobile) -->
         <aside class="inspector-drawer" id="inspector-drawer" aria-label="縣市詳細戰情面板"></aside>
       </section>
 

@@ -120,26 +120,28 @@ button, input, select {
 .tally-strip {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 6px 14px;
+  gap: 11px;
+  padding: 5px 11px;
   background: rgba(15, 26, 46, 0.8);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  flex-shrink: 0;
 }
 
 .tally-seats {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 190px;
+  min-width: 145px;
 }
 
 .ts-nums {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11.5px;
   font-family: var(--font-mono);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .ts-bar {
@@ -152,7 +154,7 @@ button, input, select {
 
 .ts-divider {
   width: 1px;
-  height: 28px;
+  height: 26px;
   background: var(--border);
 }
 
@@ -160,15 +162,16 @@ button, input, select {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .ts-kpi span {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
 .ts-kpi strong {
-  font-size: 13px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-primary);
 }
@@ -177,9 +180,10 @@ button, input, select {
 .nav-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
+  flex-shrink: 0;
 }
 
 .nav-tabs::-webkit-scrollbar {
@@ -190,9 +194,9 @@ button, input, select {
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-secondary);
-  padding: 7px 12px;
+  padding: 6px 9px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -1941,6 +1945,347 @@ button, input, select {
   color: var(--text-muted);
 }
 
+/* ===== BLUE / GREEN / WHITE BLOC & ROSTER VIEWS ===== */
+.top-row-mobile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobile-tally-mini {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(15, 26, 46, 0.9);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mobile-hud-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 14, 0.58);
+  z-index: 19;
+}
+
+.mobile-hud-backdrop.open {
+  display: block;
+}
+
+.header-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.seg-row.compact .seg-btn {
+  padding: 7px 11px;
+  white-space: nowrap;
+}
+
+.bloc-levels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.bloc-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.bc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bc-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bc-total {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.bc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bc-row {
+  display: grid;
+  grid-template-columns: 1fr auto 64px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(148, 179, 214, 0.09);
+}
+
+.bc-row:last-child {
+  border-bottom: none;
+}
+
+.bc-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+}
+
+.bc-val {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.bc-pct {
+  text-align: right;
+  font-size: 13px;
+}
+
+/* Mini Bloc Breakdown inside County Inspector */
+.mini-bloc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mbl-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mbl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.mbl-lbl {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.mbl-nums {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Sub-tabs & Rosters */
+.subtab-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.subtab-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.subtab-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.subtab-btn.active {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.compact-panel {
+  padding: 13px 16px;
+  gap: 10px;
+}
+
+.bloc-inline-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.bis-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.bis-lbl {
+  color: var(--text-secondary);
+}
+
+.bis-seat {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.check-pill input {
+  accent-color: var(--cyan);
+  width: 15px;
+  height: 15px;
+}
+
+.match-counter {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  align-self: center;
+}
+
+.match-counter strong {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+}
+
+.roster-districts-grid,
+.village-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+}
+
+.dist-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-card.is-pending {
+  border-style: dashed;
+  background: rgba(10, 18, 34, 0.65);
+}
+
+.dc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dc-county {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.03em;
+}
+
+.dc-head h3 {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.dc-cands {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dc-row.is-elected .dc-name {
+  color: #ffffff;
+}
+
+.dc-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dc-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dc-gender {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dc-nums {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.dc-nums strong {
+  color: var(--text-primary);
+}
+
+.loading-box {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--cyan);
+  font-size: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
 /* Footer Disclaimer inside Data Views */
 .source-footer {
   margin-top: 8px;
@@ -1954,14 +2299,26 @@ button, input, select {
   gap: 8px;
 }
 
-/* ===== RESPONSIVE ===== */
-@media (max-width: 1160px) {
+/* ===== COMPREHENSIVE RWD BREAKPOINTS ===== */
+@media (max-width: 1460px) {
   .tally-strip {
     display: none;
   }
+  .mobile-tally-mini {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1180px) {
   .stat-grid-4,
   .history-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .bloc-levels-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1970,53 +2327,119 @@ button, input, select {
     height: auto;
     flex-direction: column;
     align-items: stretch;
-    padding: 10px 12px 8px;
-    gap: 8px;
+    padding: 9px 12px 7px;
+    gap: 7px;
+  }
+  .brand-title {
+    font-size: 14px;
   }
   .brand-sub {
     display: none;
   }
+  .nav-tabs {
+    padding-bottom: 2px;
+    gap: 5px;
+  }
+  .nav-tab {
+    padding: 8px 11px;
+    font-size: 12.5px;
+    min-height: 38px;
+  }
   .mobile-hud-toggle {
     display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 13px;
   }
   .hud-left {
-    top: 52px;
-    left: 12px;
-    width: calc(100% - 24px);
-    max-width: 320px;
-    max-height: calc(100% - 110px);
-    transform: translateX(calc(-100% - 24px));
-    transition: transform 0.22s ease;
+    top: 58px;
+    left: 10px;
+    width: calc(100% - 20px);
+    max-width: 330px;
+    max-height: calc(100% - 114px);
+    transform: translateX(calc(-100% - 28px));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .hud-left.mobile-open {
     transform: translateX(0);
   }
+  .hud-btn,
+  .preset-btn,
+  .toggle-chip,
+  .bg-pill,
+  .btn-tactical {
+    min-height: 40px;
+  }
   .inspector-drawer {
     top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
     width: auto;
-    height: 76%;
+    height: 78%;
+    border-radius: 16px 16px 10px 10px;
     transform: translateY(calc(100% + 24px));
+  }
+  .inspector-drawer::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(148, 179, 214, 0.35);
+    margin: 8px auto 0;
+    flex-shrink: 0;
   }
   .inspector-drawer.open {
     transform: translateY(0);
   }
+  .insp-footer {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .insp-footer .btn-tactical {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
   .hud-legend {
     bottom: 10px;
     font-size: 11px;
-    padding: 5px 11px;
+    padding: 6px 12px;
+    gap: 10px;
   }
   .two-col-grid,
   .callout-strip {
     grid-template-columns: 1fr;
   }
-  .county-cards-grid {
+  .county-cards-grid,
+  .roster-districts-grid,
+  .village-grid {
     grid-template-columns: 1fr;
   }
   .data-view-overlay {
-    padding: 14px 12px 36px;
+    padding: 14px 12px 42px;
+  }
+  .view-header h1 {
+    font-size: 18px;
+  }
+  .rwd-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rwd-toolbar .tactical-select,
+  .rwd-toolbar .search-wrap,
+  .rwd-toolbar .check-pill {
+    width: 100%;
+    min-height: 42px;
+  }
+  .match-counter {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .map-tooltip {
+    display: none;
   }
 }
 
@@ -2024,5 +2447,22 @@ button, input, select {
   .stat-grid-4,
   .history-grid {
     grid-template-columns: 1fr;
+  }
+  .kpi-mini-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpi-mini:last-child {
+    grid-column: 1 / -1;
+  }
+  .ref-hero-kpis {
+    width: 100%;
+  }
+  .rhk {
+    flex: 1;
+    min-width: 100px;
+  }
+  .bc-row {
+    grid-template-columns: 1fr auto 56px;
+    font-size: 12px;
   }
 }

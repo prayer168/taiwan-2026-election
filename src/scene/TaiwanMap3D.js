@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TAIWAN_GEO } from '../data/taiwanGeo.js';
 import { COUNTIES, COUNTY_MAP, PARTY_META } from '../data/electionData.js';
+import { BLOC_SUMMARY } from '../data/blocSummaryData.js';
 
 const CAMERA_PRESETS = {
   all:     { pos: [2.2, 23.5, 22.8], target: [-1.4, 0.5, -0.4] },
@@ -150,7 +151,10 @@ export class TaiwanMap3D {
     this.scene.fog = new THREE.FogExp2('#050a14', 0.0115);
 
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 220);
-    const p = CAMERA_PRESETS.all;
+    const isPortrait = w / h < 0.85;
+    const p = isPortrait
+      ? { pos: [-1.2, 34.5, 34.5], target: [-2.2, 0.5, -0.4] }
+      : CAMERA_PRESETS.all;
     this.camera.position.set(...p.pos);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -163,6 +167,7 @@ export class TaiwanMap3D {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
+    this.renderer.domElement.style.touchAction = 'none';
     this.container.appendChild(this.renderer.domElement);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -500,11 +505,27 @@ export class TaiwanMap3D {
 
     const c = node.county;
     let items = [];
+    const bloc = BLOC_SUMMARY.byCounty[this.selectedId];
     if (this.layerMode === 'referendum') {
       items = [
         { label: '同意', pct: c.referendum22.agreePct, color: '#f59e0b' },
         { label: '不同意', pct: c.referendum22.disagreePct, color: '#38bdf8' },
       ];
+    } else if (this.layerMode === 'council_bloc' && bloc?.councilor?.votes) {
+      const p = bloc.councilor.votes.pct;
+      items = [
+        { label: '藍 國民黨', pct: p.KMT || 0, color: PARTY_META.KMT.color },
+        { label: '綠 民進黨', pct: p.DPP || 0, color: PARTY_META.DPP.color },
+        { label: '白 民眾黨', pct: p.TPP || 0, color: PARTY_META.TPP.color },
+        { label: '無黨籍', pct: p.IND || 0, color: PARTY_META.IND.color },
+      ].filter((x) => x.pct > 0);
+    } else if (this.layerMode === 'grassroots' && bloc?.village?.votes) {
+      const src = bloc.township?.votes?.totalVotes > 0 ? bloc.township.votes.pct : bloc.village.votes.pct;
+      items = [
+        { label: '藍 國民黨', pct: src.KMT || 0, color: PARTY_META.KMT.color },
+        { label: '綠 民進黨', pct: src.DPP || 0, color: PARTY_META.DPP.color },
+        { label: '無黨籍', pct: src.IND || 0, color: PARTY_META.IND.color },
+      ].filter((x) => x.pct > 0);
     } else {
       items = c.candidates.slice(0, 3).map((cand) => ({
         label: cand.name.length > 4 ? cand.name.slice(0, 4) + '…' : cand.name,
@@ -601,7 +622,11 @@ export class TaiwanMap3D {
   }
 
   flyToPreset(presetName) {
-    const p = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.all;
+    const isPortrait = this.camera.aspect < 0.85;
+    const p =
+      presetName === 'all' && isPortrait
+        ? { pos: [-1.2, 34.5, 34.5], target: [-2.2, 0.5, -0.4] }
+        : CAMERA_PRESETS[presetName] || CAMERA_PRESETS.all;
     this._startFly(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target));
     if (presetName === 'all') {
       this.selectCounty(null, false);
@@ -688,6 +713,42 @@ export class TaiwanMap3D {
           emissiveIntensity = 0.1;
           edgeOpacity = 0.25;
         }
+      } else if (this.layerMode === 'council_bloc') {
+        const cb = BLOC_SUMMARY.byCounty[id]?.councilor?.votes;
+        const pct = cb?.pct || { KMT: 0, DPP: 0, TPP: 0, IND: 0 };
+        // Determine leading vote bloc in councilor election
+        const ranked = ['KMT', 'DPP', 'TPP', 'IND'].sort((a, b) => (pct[b] || 0) - (pct[a] || 0));
+        const topParty = ranked[0];
+        baseColor = new THREE.Color((PARTY_META[topParty] || PARTY_META.IND).color);
+        const topPct = pct[topParty] || 30;
+        height = 0.45 + clamp((topPct - 15) / 55, 0, 1) * 2.9;
+        emissiveIntensity = 0.28;
+        if ((pct.TPP || 0) >= 6) {
+          // Highlight strong TPP councilor vote share (>=6%) with crisp cyan edge
+          edgeColor = new THREE.Color('#2dd4bf');
+          edgeOpacity = 0.92;
+        }
+      } else if (this.layerMode === 'grassroots') {
+        const gb = BLOC_SUMMARY.byCounty[id];
+        const tVotes = gb?.township?.votes;
+        const vVotes = gb?.village?.votes;
+        // For counties with township mayors, show leading township party; for 6 municipalities / cities, show village party-affiliated vs independent intensity
+        if (tVotes && tVotes.totalVotes > 0) {
+          const p = tVotes.pct;
+          const ranked = ['KMT', 'DPP', 'IND'].sort((a, b) => (p[b] || 0) - (p[a] || 0));
+          baseColor = new THREE.Color((PARTY_META[ranked[0]] || PARTY_META.IND).color);
+          height = 0.5 + clamp((p[ranked[0]] || 30) / 85, 0, 1) * 2.6;
+        } else {
+          const vp = vVotes?.pct || { KMT: 0, DPP: 0, IND: 100 };
+          const partisan = (vp.KMT || 0) + (vp.DPP || 0) + (vp.TPP || 0);
+          if (partisan >= 20) {
+            baseColor = new THREE.Color((vp.KMT || 0) >= (vp.DPP || 0) ? PARTY_META.KMT.color : PARTY_META.DPP.color);
+          } else {
+            baseColor = new THREE.Color(PARTY_META.IND.color);
+          }
+          height = 0.5 + clamp(partisan / 60, 0.1, 1) * 2.5;
+        }
+        emissiveIntensity = 0.26;
       } else if (this.layerMode === 'turnout') {
         baseColor = getTurnoutColor(c.turnout);
         const t = clamp((c.turnout - 38) / (73 - 38), 0, 1);
