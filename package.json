@@ -9,7 +9,8 @@
     "build:single": "SINGLE_FILE=true vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "geo": "node scripts/buildGeo.mjs",
-    "sync:cec": "node scripts/fetchCec2026.mjs && node scripts/finalizeCecData.mjs"
+    "sync:cec": "node scripts/fetchCec2026.mjs && node scripts/finalizeCecData.mjs",
+    "sync:villages": "node scripts/fillMissingVillages.mjs"
   },
   "dependencies": {
     "taiwan-atlas": "^2021.9.20",

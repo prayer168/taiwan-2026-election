@@ -590,6 +590,21 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
           ${shown
             .map(({ town, vil }) => {
               const cecUrl = `https://vote.cec.gov.tw/2026-local/zh-TW/TV/${countyVillageData.countyCode}00${town.dCode}${vil.vCode}0000.html`;
+              if (vil.st === 3 && vil.cands.length === 0) {
+                return `
+                  <article class="dist-card is-pending">
+                    <div class="dc-head">
+                      <div>
+                        <span class="dc-county">${countyVillageData.countyName} ${town.name}</span>
+                        <h3>${vil.name}</h3>
+                      </div>
+                      <span class="tag-alert">另行公告 / 重行選舉</span>
+                    </div>
+                    <p class="sec-foot-note">本村里於中選會 2026 開票系統無一般計票表（無人登記或依法重行選舉／暫停選舉）。</p>
+                    <a href="${cecUrl}" target="_blank" rel="noopener noreferrer" class="btn-3d-jump" style="align-self:flex-start;text-decoration:none">查閱中選會 ${vil.name} 頁面 ↗</a>
+                  </article>
+                `;
+              }
               if (vil.st === 0 || vil.cands.length === 0) {
                 return `
                   <article class="dist-card is-pending">
@@ -658,11 +673,11 @@ export function renderGrassrootsRosterView(state, townshipsData, countyVillageDa
       <div class="view-header">
         <div>
           <h1>全台村（里）長開票名單與藍綠白板塊</h1>
-          <p class="view-subtitle">全國應選 7,776 村里（選出 7,767 席：無黨 6,781、藍 805、綠 173、白 2、他 6）· 各縣市官方政黨得票 100% 完整，並已匯入 ${fmt(BLOC_SUMMARY.counts.villageLoaded)} 村里（${fmt(BLOC_SUMMARY.counts.villageCandidatesLoaded)} 名候選人，含台北市 456/456 全部里長）</p>
+          <p class="view-subtitle">100% 完整收錄全台 22 縣市 ${fmt(BLOC_SUMMARY.counts.villageLoaded)} 村里開票名單（共 ${fmt(BLOC_SUMMARY.counts.villageCandidatesLoaded)} 名候選人 · 選出 ${fmt(BLOC_SUMMARY.national.village.seats.elected)} 席：無黨 ${fmt(BLOC_SUMMARY.national.village.seats.IND)}、藍 ${fmt(BLOC_SUMMARY.national.village.seats.KMT)}、綠 ${fmt(BLOC_SUMMARY.national.village.seats.DPP)}、白 ${fmt(BLOC_SUMMARY.national.village.seats.TPP)}、他 ${fmt(BLOC_SUMMARY.national.village.seats.OTH)}）</p>
         </div>
         <div class="subtab-strip inline">
           <button type="button" class="subtab-btn" data-grass-sub="townships">鄉鎮市區長（204 區）</button>
-          <button type="button" class="subtab-btn active" data-grass-sub="villages">村里長查詢（7,776 村里）</button>
+          <button type="button" class="subtab-btn active" data-grass-sub="villages">村里長查詢（${fmt(BLOC_SUMMARY.counts.villageLoaded)} 村里）</button>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 {
   "source": "中央選舉委員會 115 年地方公職人員選舉計票資訊查詢網站 (vote.cec.gov.tw)",
-  "fetchedAt": "2026-11-29T02:02:36.287Z",
+  "fetchedAt": "2026-11-29T07:52:27.215Z",
   "counts": {
     "councilorConstituencies": 221,
     "councilorCandidates": 1493,
@@ -8,11 +8,11 @@
     "townshipRaces": 204,
     "townshipCandidates": 476,
     "villageRaces": 7781,
-    "villageCandidates": 5683,
-    "villageElected": 3068,
+    "villageCandidates": 13982,
+    "villageElected": 7772,
     "villageTotal": 7781,
-    "villageLoaded": 3071,
-    "villageCandidatesLoaded": 5683
+    "villageLoaded": 7781,
+    "villageCandidatesLoaded": 13982
   },
   "national": {
     "mayor": {
@@ -115,14 +115,14 @@
         }
       },
       "seats": {
-        "total": 7776,
-        "elected": 7767,
+        "total": 7781,
+        "elected": 7772,
         "KMT": 805,
         "DPP": 173,
         "TPP": 2,
-        "IND": 6781,
-        "OTH": 6,
-        "loadedVillages": 3071
+        "IND": 6785,
+        "OTH": 7,
+        "loadedVillages": 7781
       }
     }
   },
@@ -210,7 +210,8 @@
         "loadedMeta": {
           "total": 456,
           "loaded": 456,
-          "candidates": 813
+          "candidates": 813,
+          "elected": 456
         }
       }
     },
@@ -310,17 +311,18 @@
         },
         "seats": {
           "total": 1039,
-          "elected": 589,
-          "KMT": 92,
-          "DPP": 7,
+          "elected": 1038,
+          "KMT": 165,
+          "DPP": 15,
           "TPP": 0,
-          "IND": 489,
-          "OTH": 1
+          "IND": 856,
+          "OTH": 2
         },
         "loadedMeta": {
           "total": 1039,
-          "loaded": 590,
-          "candidates": 959
+          "loaded": 1039,
+          "candidates": 1658,
+          "elected": 1038
         }
       }
     },
@@ -420,17 +422,18 @@
         },
         "seats": {
           "total": 529,
-          "elected": 255,
-          "KMT": 22,
+          "elected": 527,
+          "KMT": 48,
           "DPP": 1,
           "TPP": 0,
-          "IND": 232,
+          "IND": 478,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 529,
-          "loaded": 257,
-          "candidates": 479
+          "loaded": 529,
+          "candidates": 940,
+          "elected": 527
         }
       }
     },
@@ -530,17 +533,18 @@
         },
         "seats": {
           "total": 625,
-          "elected": 253,
-          "KMT": 18,
-          "DPP": 2,
+          "elected": 625,
+          "KMT": 72,
+          "DPP": 6,
           "TPP": 0,
-          "IND": 232,
+          "IND": 546,
           "OTH": 1
         },
         "loadedMeta": {
           "total": 625,
-          "loaded": 253,
-          "candidates": 479
+          "loaded": 625,
+          "candidates": 1112,
+          "elected": 625
         }
       }
     },
@@ -617,17 +621,18 @@
         },
         "seats": {
           "total": 650,
-          "elected": 116,
-          "KMT": 6,
-          "DPP": 3,
+          "elected": 650,
+          "KMT": 23,
+          "DPP": 33,
           "TPP": 0,
-          "IND": 107,
+          "IND": 594,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 650,
-          "loaded": 116,
-          "candidates": 223
+          "loaded": 650,
+          "candidates": 1178,
+          "elected": 650
         }
       }
     },
@@ -727,17 +732,18 @@
         },
         "seats": {
           "total": 893,
-          "elected": 234,
-          "KMT": 20,
-          "DPP": 21,
+          "elected": 893,
+          "KMT": 79,
+          "DPP": 85,
           "TPP": 0,
-          "IND": 193,
+          "IND": 729,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 893,
-          "loaded": 234,
-          "candidates": 456
+          "loaded": 893,
+          "candidates": 1646,
+          "elected": 893
         }
       }
     },
@@ -837,17 +843,18 @@
         },
         "seats": {
           "total": 193,
-          "elected": 77,
-          "KMT": 13,
+          "elected": 192,
+          "KMT": 31,
           "DPP": 0,
           "TPP": 0,
-          "IND": 64,
+          "IND": 161,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 193,
-          "loaded": 77,
-          "candidates": 150
+          "loaded": 193,
+          "candidates": 366,
+          "elected": 192
         }
       }
     },
@@ -947,17 +954,18 @@
         },
         "seats": {
           "total": 277,
-          "elected": 99,
+          "elected": 277,
           "KMT": 0,
           "DPP": 0,
           "TPP": 0,
-          "IND": 99,
+          "IND": 277,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 277,
-          "loaded": 99,
-          "candidates": 196
+          "loaded": 277,
+          "candidates": 535,
+          "elected": 277
         }
       }
     },
@@ -1057,17 +1065,18 @@
         },
         "seats": {
           "total": 591,
-          "elected": 204,
-          "KMT": 2,
+          "elected": 590,
+          "KMT": 5,
           "DPP": 2,
           "TPP": 0,
-          "IND": 200,
+          "IND": 583,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 591,
-          "loaded": 204,
-          "candidates": 366
+          "loaded": 591,
+          "candidates": 1032,
+          "elected": 590
         }
       }
     },
@@ -1167,17 +1176,18 @@
         },
         "seats": {
           "total": 263,
-          "elected": 109,
-          "KMT": 15,
+          "elected": 262,
+          "KMT": 22,
           "DPP": 0,
           "TPP": 0,
-          "IND": 94,
+          "IND": 240,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 263,
-          "loaded": 109,
-          "candidates": 229
+          "loaded": 263,
+          "candidates": 532,
+          "elected": 262
         }
       }
     },
@@ -1277,17 +1287,18 @@
         },
         "seats": {
           "total": 392,
-          "elected": 139,
-          "KMT": 1,
-          "DPP": 1,
+          "elected": 392,
+          "KMT": 3,
+          "DPP": 3,
           "TPP": 0,
-          "IND": 137,
+          "IND": 386,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 392,
-          "loaded": 139,
-          "candidates": 270
+          "loaded": 392,
+          "candidates": 726,
+          "elected": 392
         }
       }
     },
@@ -1387,17 +1398,18 @@
         },
         "seats": {
           "total": 358,
-          "elected": 84,
-          "KMT": 0,
+          "elected": 358,
+          "KMT": 1,
           "DPP": 0,
           "TPP": 0,
-          "IND": 84,
+          "IND": 357,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 358,
-          "loaded": 84,
-          "candidates": 158
+          "loaded": 358,
+          "candidates": 610,
+          "elected": 358
         }
       }
     },
@@ -1497,17 +1509,18 @@
         },
         "seats": {
           "total": 443,
-          "elected": 83,
-          "KMT": 2,
+          "elected": 442,
+          "KMT": 9,
           "DPP": 1,
           "TPP": 0,
-          "IND": 80,
+          "IND": 432,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 443,
-          "loaded": 83,
-          "candidates": 168
+          "loaded": 443,
+          "candidates": 835,
+          "elected": 442
         }
       }
     },
@@ -1607,17 +1620,18 @@
         },
         "seats": {
           "total": 237,
-          "elected": 71,
-          "KMT": 1,
-          "DPP": 2,
+          "elected": 236,
+          "KMT": 5,
+          "DPP": 4,
           "TPP": 0,
-          "IND": 68,
+          "IND": 227,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 237,
-          "loaded": 71,
-          "candidates": 134
+          "loaded": 237,
+          "candidates": 438,
+          "elected": 236
         }
       }
     },
@@ -1717,17 +1731,18 @@
         },
         "seats": {
           "total": 178,
-          "elected": 73,
-          "KMT": 29,
-          "DPP": 0,
+          "elected": 178,
+          "KMT": 73,
+          "DPP": 2,
           "TPP": 0,
-          "IND": 43,
-          "OTH": 1
+          "IND": 101,
+          "OTH": 2
         },
         "loadedMeta": {
           "total": 178,
-          "loaded": 73,
-          "candidates": 158
+          "loaded": 178,
+          "candidates": 370,
+          "elected": 178
         }
       }
     },
@@ -1827,17 +1842,18 @@
         },
         "seats": {
           "total": 139,
-          "elected": 60,
-          "KMT": 13,
+          "elected": 139,
+          "KMT": 20,
           "DPP": 0,
           "TPP": 0,
-          "IND": 47,
+          "IND": 119,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 139,
-          "loaded": 60,
-          "candidates": 139
+          "loaded": 139,
+          "candidates": 288,
+          "elected": 139
         }
       }
     },
@@ -1937,17 +1953,18 @@
         },
         "seats": {
           "total": 96,
-          "elected": 20,
-          "KMT": 0,
+          "elected": 95,
+          "KMT": 4,
           "DPP": 0,
           "TPP": 0,
-          "IND": 20,
+          "IND": 91,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 96,
-          "loaded": 20,
-          "candidates": 35
+          "loaded": 96,
+          "candidates": 152,
+          "elected": 95
         }
       }
     },
@@ -2047,17 +2064,18 @@
         },
         "seats": {
           "total": 37,
-          "elected": 12,
-          "KMT": 5,
+          "elected": 37,
+          "KMT": 17,
           "DPP": 0,
           "TPP": 0,
-          "IND": 7,
+          "IND": 20,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 37,
-          "loaded": 12,
-          "candidates": 24
+          "loaded": 37,
+          "candidates": 74,
+          "elected": 37
         }
       }
     },
@@ -2157,17 +2175,18 @@
         },
         "seats": {
           "total": 22,
-          "elected": 2,
-          "KMT": 2,
+          "elected": 22,
+          "KMT": 16,
           "DPP": 0,
           "TPP": 0,
-          "IND": 0,
+          "IND": 6,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 22,
-          "loaded": 2,
-          "candidates": 3
+          "loaded": 22,
+          "candidates": 37,
+          "elected": 22
         }
       }
     },
@@ -2244,17 +2263,18 @@
         },
         "seats": {
           "total": 157,
-          "elected": 49,
-          "KMT": 1,
+          "elected": 157,
+          "KMT": 7,
           "DPP": 0,
           "TPP": 0,
-          "IND": 48,
+          "IND": 150,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 157,
-          "loaded": 49,
-          "candidates": 88
+          "loaded": 157,
+          "candidates": 275,
+          "elected": 157
         }
       }
     },
@@ -2331,17 +2351,18 @@
         },
         "seats": {
           "total": 122,
-          "elected": 59,
-          "KMT": 3,
+          "elected": 122,
+          "KMT": 10,
           "DPP": 0,
           "TPP": 1,
-          "IND": 55,
+          "IND": 111,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 122,
-          "loaded": 59,
-          "candidates": 109
+          "loaded": 122,
+          "candidates": 212,
+          "elected": 122
         }
       }
     },
@@ -2418,17 +2439,18 @@
         },
         "seats": {
           "total": 84,
-          "elected": 24,
-          "KMT": 0,
+          "elected": 84,
+          "KMT": 5,
           "DPP": 0,
           "TPP": 0,
-          "IND": 24,
+          "IND": 79,
           "OTH": 0
         },
         "loadedMeta": {
           "total": 84,
-          "loaded": 24,
-          "candidates": 47
+          "loaded": 84,
+          "candidates": 153,
+          "elected": 84
         }
       }
     }
